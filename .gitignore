@@ -44,3 +44,4 @@ ehthumbs.db
 .eslintcache
 coverage/
 .vercel/
+.vercel

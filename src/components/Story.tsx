@@ -1,182 +1,146 @@
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { IMAGENS_AMBIENTE } from "@/data/menu";
 import { Reveal, TituloSecao } from "@/components/Reveal";
-import { IconFlame, IconLeaf, IconClock, IconStore } from "@/components/Icons";
 
-const ETAPAS = [
+/** O dia da cozinha, em ordem — por isso os marcadores são horários. */
+const DIA = [
   {
-    n: "01",
-    titulo: "Blend moído no dia",
+    hora: "05h00",
+    titulo: "O pão sai do forno",
     texto:
-      "Fraldinha e acém em proporção 70/30, moídos toda manhã na casa. Nada de disco congelado: se sobra, vira o molho bolonhesa do staff.",
-    Icone: IconFlame,
-    cor: "#f2751a",
+      "Brioche de fermentação lenta, 14 horas de geladeira. Chega à chapa ainda com o miolo úmido.",
   },
   {
-    n: "02",
-    titulo: "Pão assado às 5h",
+    hora: "08h30",
+    titulo: "O blend é moído",
     texto:
-      "Brioche de fermentação lenta, com 14 horas de geladeira. Sai do forno às 5h e chega à chapa ainda com o miolo úmido.",
-    Icone: IconClock,
-    cor: "#f2b705",
+      "Fraldinha e acém, 70/30, moídos na casa toda manhã. Nada de disco congelado: o que sobra vira o almoço da equipe.",
   },
   {
-    n: "03",
-    titulo: "Chapa a 240 °C",
+    hora: "15h00",
+    titulo: "A horta chega",
     texto:
-      "Smash de 22 segundos de cada lado para formar a crosta de Maillard. O queijo entra nos últimos 8 segundos, direto na carne.",
-    Icone: IconStore,
-    cor: "#e23b2e",
+      "Alface, tomate e cebola roxa vêm três vezes por semana de um sítio a 38 km. O que não é usado vira conserva.",
   },
   {
-    n: "04",
-    titulo: "Horta de produtor local",
+    hora: "18h00",
+    titulo: "A chapa vai a 240 °C",
     texto:
-      "Alface, tomate e cebola roxa chegam três vezes por semana de um sítio a 38 km daqui. O que não é usado vira conserva.",
-    Icone: IconLeaf,
-    cor: "#8cc63f",
+      "Smash de 22 segundos de cada lado para a crosta escura. O cheddar entra nos últimos 8 segundos, direto na carne.",
   },
 ];
 
+const FRASES = [
+  "smash na chapa",
+  "brioche do dia",
+  "cheddar inglês",
+  "bacon defumado na casa",
+  "molho da casa",
+  "batata rústica",
+  "sem conservantes",
+];
+
+/** Fita de mostarda que cruza a borda entre o hero e o cardápio. */
 export function Marquee() {
-  const palavras = [
-    "smash na chapa",
-    "pão brioche do dia",
-    "cheddar inglês",
-    "bacon artesanal",
-    "molho da casa",
-    "batata rústica",
-    "sem conservantes",
-    "brasa de verdade",
-  ];
   return (
-    <div className="relative z-10 my-6 overflow-hidden border-y border-brasa-700 bg-brasa-900/60 py-4">
-      <div className="animate-marquee flex w-max gap-8 whitespace-nowrap">
-        {[0, 1].map((rep) => (
-          <div key={rep} className="flex items-center gap-8">
-            {palavras.map((p) => (
-              <span key={p} className="flex items-center gap-8">
-                <span className="font-display text-[19px] font-medium text-areia italic sm:text-[22px]">
-                  {p}
+    <div aria-hidden className="relative z-20 -mb-8 overflow-hidden py-6">
+      <div className="-mx-[5%] -rotate-[1.6deg] bg-ember-500 py-3 text-tinta shadow-[0_14px_30px_-14px_rgba(0,0,0,0.6)]">
+        <div className="animate-marquee flex w-max whitespace-nowrap">
+          {[0, 1].map((rep) => (
+            <div key={rep} className="flex items-center">
+              {FRASES.map((p) => (
+                <span key={p} className="flex items-center">
+                  <span className="font-display px-6 text-[26px] leading-none uppercase sm:text-[32px]">
+                    {p}
+                  </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-tinta" />
                 </span>
-                <span className="h-1.5 w-1.5 rotate-45 bg-ember-500" />
-              </span>
-            ))}
-          </div>
-        ))}
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
 export function Story() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const y1 = useTransform(scrollYProgress, [0, 1], ["-6%", "10%"]);
-  const y2 = useTransform(scrollYProgress, [0, 1], ["12%", "-8%"]);
-  const hue = useTransform(scrollYProgress, [0, 1], [0, -18]);
-  const filtro = useTransform(hue, (h) => `hue-rotate(${h}deg) saturate(1.05)`);
+  const foto = useRef<HTMLDivElement>(null);
+  const linha = useRef<HTMLOListElement>(null);
+  const reduzir = useReducedMotion();
+
+  const { scrollYProgress: pFoto } = useScroll({ target: foto, offset: ["start end", "end start"] });
+  const yImg = useTransform(pFoto, [0, 1], reduzir ? ["0%", "0%"] : ["-8%", "8%"]);
+  const escalaImg = useTransform(pFoto, [0, 0.5, 1], reduzir ? [1, 1, 1] : [1.18, 1.08, 1.18]);
+
+  const { scrollYProgress: pLinha } = useScroll({ target: linha, offset: ["start 70%", "end 60%"] });
 
   return (
-    <section id="historia" className="relative z-10 scroll-mt-20 px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-7xl">
+    <section id="historia" className="relative z-10 scroll-mt-16 px-4 py-24 sm:px-8 sm:py-32 lg:px-14">
+      <div className="mx-auto max-w-[1400px]">
         <TituloSecao
-          sobretitulo="A casa"
-          titulo={
-            <>
-              Uma hamburgueria de bairro com{" "}
-              <span className="ember-text">obsessão por processo</span>
-            </>
-          }
-          descricao="A Brava nasceu numa garagem do Batel em 2014, com uma chapa emprestada e uma fila que dobrava o quarteirão. Onze anos depois, o processo continua o mesmo — só o tamanho da fila mudou."
+          titulo="Onze anos na mesma chapa"
+          descricao="A Brava nasceu numa garagem do Batel em 2014, com uma chapa emprestada e uma fila que dobrava o quarteirão. O processo continua o mesmo; só a fila cresceu."
         />
 
-        <div ref={ref} className="mt-14 grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)]">
-          {/* coluna visual sticky */}
-          <div className="lg:sticky lg:top-24 lg:h-[520px]">
-            <div className="relative h-[320px] overflow-hidden rounded-3xl border border-brasa-700 sm:h-[420px] lg:h-full">
+        <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
+          <div ref={foto} className="lg:sticky lg:top-24 lg:h-[600px]">
+            <div className="relative h-[380px] overflow-hidden rounded-[28px] sm:h-[480px] lg:h-full">
               <motion.img
-                style={{ y: y1, filter: filtro }}
+                style={{ y: yImg, scale: escalaImg }}
                 src={IMAGENS_AMBIENTE.chapa}
                 alt="Chapeiro finalizando hambúrgueres na chapa"
                 loading="lazy"
-                className="absolute inset-0 h-[118%] w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-brasa-950 via-brasa-950/35 to-transparent" />
-
-              <motion.div
-                style={{ y: y2 }}
-                className="absolute right-4 bottom-4 left-4 rounded-2xl border border-ember-500/25 bg-brasa-950/80 p-4 backdrop-blur-md"
-              >
-                <p className="font-display text-[15px] leading-snug text-creme italic">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+              <figure className="absolute right-6 bottom-6 left-6">
+                <blockquote className="font-display text-[clamp(1.7rem,3vw,2.4rem)] leading-[0.95] text-creme uppercase">
                   “Se o queijo não escorrer pelo lado, o lanche volta pra chapa.”
-                </p>
-                <p className="mt-2 text-[11px] tracking-[0.18em] text-ember-400 uppercase">
-                  Dalva Menezes · fundadora e chapeira-chefe
-                </p>
-              </motion.div>
-
-              <div className="absolute top-4 left-4 flex items-center gap-2 rounded-full border border-brasa-600 bg-brasa-950/75 px-3 py-1.5 backdrop-blur">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-chili-500" />
-                <span className="text-[10px] font-semibold tracking-[0.2em] text-areia uppercase">
-                  Cozinha aberta · 18h–00h30
-                </span>
-              </div>
+                </blockquote>
+                <figcaption className="mt-3 text-[13.5px] text-areia">
+                  Dalva Menezes, fundadora e chapeira-chefe
+                </figcaption>
+              </figure>
             </div>
           </div>
 
-          {/* etapas */}
-          <ol className="space-y-4">
-            {ETAPAS.map((e, i) => (
-              <Reveal key={e.n} delay={i * 0.08}>
-                <li className="group relative overflow-hidden rounded-3xl border border-brasa-700 bg-brasa-900/70 p-6 transition-colors duration-300 hover:border-ember-500/45">
-                  <span
-                    className="absolute top-0 left-0 h-full w-[3px] origin-top scale-y-0 transition-transform duration-500 group-hover:scale-y-100"
-                    style={{ background: e.cor }}
-                  />
-                  <div className="flex items-start gap-4">
-                    <span
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-                      style={{
-                        borderColor: `${e.cor}55`,
-                        background: `${e.cor}14`,
-                        color: e.cor,
-                      }}
-                    >
-                      <e.Icone width={20} height={20} />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-baseline gap-3">
-                        <span className="font-display text-[13px] font-bold tracking-widest text-cinza-quente">
-                          {e.n}
-                        </span>
-                        <h3 className="font-display text-xl font-bold text-creme">
-                          {e.titulo}
-                        </h3>
-                      </div>
-                      <p className="mt-2 text-[13.5px] leading-relaxed text-areia">
-                        {e.texto}
-                      </p>
-                    </div>
-                  </div>
-                </li>
-              </Reveal>
-            ))}
-
-            <Reveal delay={0.34}>
-              <li className="overflow-hidden rounded-3xl border border-brasa-700">
-                <img
-                  src={IMAGENS_AMBIENTE.fogo}
-                  alt="Cortes na grelha sobre fogo alto"
-                  loading="lazy"
-                  className="h-52 w-full object-cover transition-transform duration-[1200ms] hover:scale-105"
+          <ol ref={linha} className="relative pl-10 sm:pl-14">
+            {/* trilho que se preenche com a rolagem */}
+            <span aria-hidden className="absolute top-2 bottom-2 left-[7px] w-[2px] rounded-full bg-creme/10 sm:left-[11px]" />
+            <motion.span
+              aria-hidden
+              style={{ scaleY: pLinha }}
+              className="absolute top-2 bottom-2 left-[7px] w-[2px] origin-top rounded-full bg-ember-500 sm:left-[11px]"
+            />
+            {DIA.map((e, i) => (
+              <li key={e.hora} className="relative pb-14 last:pb-0">
+                <span
+                  aria-hidden
+                  className="absolute top-3 -left-10 h-4 w-4 rounded-full border-2 border-ember-500 bg-brasa-950 sm:-left-14 sm:h-6 sm:w-6"
                 />
+                <Reveal delay={i * 0.05}>
+                  <p className="font-display text-[clamp(2.6rem,5vw,4rem)] leading-none text-ember-500 tabular-nums">
+                    {e.hora}
+                  </p>
+                  <h3 className="mt-2 text-[21px] font-semibold text-creme">{e.titulo}</h3>
+                  <p className="mt-2 max-w-[46ch] text-[15.5px] leading-relaxed text-areia">{e.texto}</p>
+                </Reveal>
               </li>
-            </Reveal>
+            ))}
+            <li className="relative pt-14">
+              <Reveal>
+                <div className="overflow-hidden rounded-[22px]">
+                  <img
+                    src={IMAGENS_AMBIENTE.fogo}
+                    alt="Cortes na grelha sobre fogo alto"
+                    loading="lazy"
+                    className="h-56 w-full object-cover transition-transform duration-[1200ms] ease-out hover:scale-105"
+                  />
+                </div>
+              </Reveal>
+            </li>
           </ol>
         </div>
       </div>

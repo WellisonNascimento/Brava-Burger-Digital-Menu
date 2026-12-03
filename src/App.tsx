@@ -89,20 +89,20 @@ export function App() {
               abrirCarrinho();
               tocar("abrir", somLigado);
             }}
-            className="fixed inset-x-4 bottom-4 z-[60] flex items-center gap-3 rounded-2xl bg-gradient-to-r from-gold-400 via-ember-500 to-ember-600 px-5 py-3.5 text-brasa-950 shadow-[0_20px_46px_-16px_rgba(242,117,26,0.95)] lg:hidden"
+            className="fixed inset-x-3 bottom-3 z-[60] flex items-center gap-3 rounded-full bg-ember-500 py-2 pr-5 pl-2 text-tinta shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)] lg:hidden"
           >
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brasa-950/18">
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-tinta text-ember-500">
               <IconBag width={18} height={18} />
             </span>
             <span className="flex-1 text-left leading-tight">
-              <span className="block text-[11px] font-semibold tracking-wide uppercase">
+              <span className="block text-[12px] font-medium">
                 {quantidade} {quantidade === 1 ? "item" : "itens"} no carrinho
               </span>
-              <span className="font-display block text-[17px] font-bold">
+              <span className="font-display block text-[22px] leading-none">
                 {brl(total)}
               </span>
             </span>
-            <span className="text-[13px] font-bold">Ver carrinho →</span>
+            <span className="text-[13.5px] font-bold">Ver carrinho</span>
           </motion.button>
         )}
       </AnimatePresence>

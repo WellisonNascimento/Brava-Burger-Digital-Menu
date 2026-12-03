@@ -2,9 +2,9 @@
 
 # 🍔 Brava Burger — Cardápio Digital Premium
 
-**Hamburgueria fictícia** · React + Vite + TypeScript + Tailwind CSS v4 + Framer Motion + Zustand + Zod
+**Hamburgueria fictícia** · React + Vite + TypeScript + Tailwind CSS v4 + Three.js + Framer Motion + Zustand + Zod
 
-Tema escuro com laranja queimado e dourado · Hero com hambúrguer 3D interativo ·
+Sistema visual "Chapa" (ferro, mostarda e papel kraft) · Hambúrguer em WebGL que desmonta com a rolagem ·
 Carrinho lateral persistente · Checkout direto no WhatsApp
 
 </div>
@@ -35,12 +35,11 @@ Carrinho lateral persistente · Checkout direto no WhatsApp
 
 | Área | O que foi entregue |
 |---|---|
-| **Modelo ao vivo em camadas** | Oito **fotografias reais de ingredientes** (pão, carne, cheddar, bacon, cebola, tomate, alface e tampa) recortadas com canal alfa e empilhadas na ordem física correta: monte, desmonte, gire e isole cada camada |
-| **Vista explodida real** | O controle *Desmontar* afasta as camadas de verdade: cada ingrediente mantém sua própria silhueta, sobe para a sua faixa e ganha espaço livre em volta — com giro e desvio alternados, sem cortes |
-| **Estúdio do lanche** | 8 sliders, 3 toggles, 4 paletas, ficha do ingrediente, atalhos com olho (mostrar/ocultar) e ações de reset / aleatório / download em PNG |
+| **Hambúrguer em WebGL** | Oito **fotografias reais de ingredientes** recortadas com canal alfa viram planos numa cena Three.js, empilhados na ordem física correta, com faíscas subindo da chapa e câmera que acompanha o mouse |
+| **Vista explodida na rolagem** | O hero fica fixo enquanto a página rola: o lanche se desmonta em profundidade (eixo Z real), cada camada ganha um rótulo com nome e procedência, e passar o mouse sobre uma camada a destaca |
 | **Cardápio** | 5 categorias · **25 itens** com nome, descrição, preço em R$, kcal, tempo de preparo, tags e foto |
 | **Filtros** | Categoria (transição suave com `layoutId`), busca textual, ordenação e filtro "só veg" |
-| **Cards 3D** | Elevação em perspectiva no hover, sombra dinâmica que acompanha o cursor e brilho radial |
+| **Fotos 3D no cardápio** | A foto de cada item inclina em perspectiva seguindo o cursor, com sombra de tinta e reflexo |
 | **Carrinho** | Drawer lateral: adicionar, remover com **desfazer**, alterar quantidade, observação por item, total automático |
 | **Checkout** | Retirada/Entrega, Pix/Cartão/Dinheiro, troco, observações gerais, validação Zod, honeypot e rate limiting |
 | **WhatsApp** | Mensagem formatada com código do pedido, itens, subtotais, taxa, total e preferências |
@@ -79,17 +78,21 @@ requisição de rede e sem risco de imagem quebrada. A CSP já libera
 
 ### 1.2 Como a desmontagem funciona
 
-`calcularCamadas(desmontar, zoom, proporcao)` resolve **dois layouts** e
-interpola entre eles com easing:
+`src/lib/chapa3d.ts` é uma classe imperativa, fora da árvore do React:
 
-- **montado** — as camadas se sobrepõem em 50%, como num lanche real;
-- **desmontado** — cada camada ocupa a própria faixa, com 20% de espaço livre
-  entre elas, giro e desvio horizontal alternados.
+- cada ingrediente vira um `PlaneGeometry` com a foto como textura, na mesma
+  proporção da imagem; a ordem de desenho (`renderOrder`) faz a camada de cima
+  cobrir a de baixo, como no lanche real;
+- dois layouts são resolvidos — **montado** (sobreposição de 50%) e
+  **desmontado** (28% de espaço livre, profundidade alternada, giro e desvio) —
+  e interpolados pelo progresso de rolagem do hero, com amortecimento;
+- rótulos são HTML comum, reposicionados a cada quadro projetando a borda de
+  cada camada para a tela (texto nítido e acessível, sem texto em WebGL);
+- o loop pausa quando o hero sai da tela ou a aba fica oculta, o
+  `devicePixelRatio` é limitado e a cena descarta tudo ao desmontar.
 
-Cada layout é normalizado por altura **e** por largura, então nenhuma camada
-sai do palco em nenhum ponto do slider. O mesmo cálculo alimenta a tela e a
-exportação em PNG, o que garante que o arquivo baixado é idêntico ao que está
-sendo visto.
+Sem WebGL, ou com *reduzir movimento* ativado no sistema, o hero cai para uma
+versão estática montada em CSS com as mesmas fotos (`calcularCamadas`).
 
 ---
 
@@ -99,42 +102,28 @@ Como este repositório não versiona imagens binárias, cada print é descrito c
 o suficiente para ser reproduzido. Rode `npm run dev` e compare.
 
 ### 2.1 `print-01-hero.png` — Dobra principal (desktop ≥ 1280 px)
-Fundo quase preto com aurora cônica laranja/âmbar desfocada, brasas subindo em
-canvas e uma camada de grão animada. À esquerda, o título em **Playfair Display**
-"Carne na / brasa de / verdade." com a segunda linha em gradiente dourado→laranja→vermelho.
-Abaixo, a pílula dourada "Ver o cardápio", a pílula contornada **"Desmontar o
-lanche"** e um bloco de métricas (8 ingredientes reais · 4,9 ★ · 18 min).
-À direita, o cartão do **palco fotográfico**: o lanche montado com oito camadas
-recortadas, halo de brasa atrás, dois anéis de estúdio girando em sentidos
-opostos, fumaça subindo, sombra de contato e a etiqueta "● Modelo ao vivo".
-Logo abaixo, a ficha do ingrediente, os atalhos das oito camadas e o painel
-**Estúdio do lanche**.
+Fundo de aço escovado grafite. À esquerda, o título em **Big Shoulders Display**
+"OITO CAMADAS. NENHUMA PRESSA." revelado linha a linha, o texto de apoio, o
+botão mostarda "Ver o cardápio" e o contorno "Pedir pelo WhatsApp", com três
+números (4,9 · 18 min · 240 °C). À direita, o hambúrguer em WebGL sobre um
+brilho quente de chapa, com faíscas subindo e leve giro acompanhando o mouse.
 
-### 2.2 `print-02-estudio-do-lanche.png` — Painel de controles
-Faixa escura sob o palco com oito sliders de trilho laranja→dourado e thumb
-dourado com halo, em quatro colunas (**Desmontar, Zoom, Luz, Brilho, Fumaça,
-Contraste, Câmera, Balanço**), três toggles (**Grelha, Raio-X, Nomes**), o
-seletor segmentado de paleta (Brasa / Defumado / Horta / Neon) e três botões:
-Resetar, Aleatório e **Baixar PNG** (dourado). Acima, oito pílulas — clicar no
-nome destaca o ingrediente (os outros esmaecem e a ficha mostra a procedência);
-clicar no olho oculta apenas aquela camada, com "Mostrar todas" para voltar.
+### 2.2 `print-02-vista-explodida.png` — Rolando o hero
+O texto some e o lanche vai ao centro, abrindo-se em oito camadas com
+profundidade real. Rótulos alternam à esquerda e à direita (nome + procedência);
+a camada sob o cursor avança e o rótulo fica mostarda. Ao final, "DA BASE À
+TAMPA, NESSA ORDEM." e o botão "Escolher meu lanche".
 
-### 2.3 `print-03-desmontar.png` — Vista explodida, ingrediente por ingrediente
-Slider "Desmontar" em 100: a pilha se abre em oito faixas com **espaço vazio
-entre todas as camadas**, cada uma mantendo sua silhueta real e comprimindo
-proporcionalmente para caber no palco. De baixo para cima aparecem a base do
-pão, a carne, o cheddar escorrendo, o bacon, os anéis de cebola roxa, as fatias
-de tomate, a folha de alface e a tampa com gergelim, alternando giro e desvio
-lateral. Com **Nomes** ligado, etiquetas com pontos coloridos acompanham a
-altura de cada camada. Em *Desmontar = 0* tudo volta a se encaixar como um
-lanche inteiro.
+### 2.3 `print-03-faixa.png` — Fita de mostarda
+Faixa inclinada com frases da cozinha em letreiro condensado, cruzando a borda
+entre o hero escuro e o cardápio em papel.
 
-### 2.4 `print-04-cardapio.png` — Grade de produtos
-Cabeçalho da seção com sobretítulo em caixa alta laranja, título grande e campo
-de busca em pílula. Barra de categorias rolável com contadores; a categoria
-ativa é uma pílula com gradiente que **desliza** entre as opções. Grade de
-1/2/3 colunas com cards de foto, selos (Destaque, Veg, chamas de picância),
-preço em dourado e dois botões: "Detalhes e observações" e o botão `+` dourado.
+### 2.4 `print-04-cardapio.png` — Cardápio em papel kraft
+Seção clara com textura de papel e cantos superiores arredondados. Título
+"O CARDÁPIO", busca e ordenação à direita, categorias como abas em letreiro com
+contador e traço mostarda deslizante. Cada item: foto com inclinação 3D, nome e
+preço ligados por pontilhado de cardápio impresso, descrição, tempo, kcal e
+tags, botão escuro "Adicionar" e o link "Personalizar".
 
 ### 2.5 `print-05-modal-item.png` — Modal do item
 Fundo escurecido com blur; sheet centralizado (inferior no mobile) com foto no
@@ -152,25 +141,23 @@ troco, aviso verde "Seus dados ficam apenas neste navegador" e o acordeão
 dourado e o botão verde **Finalizar pedido no WhatsApp**.
 
 ### 2.7 `print-07-historia.png` — Seção "A casa"
-Coluna esquerda *sticky* com foto da chapa em parallax (deslocamento e
-`hue-rotate` ligados ao scroll) e citação da fundadora sobreposta. Coluna
-direita com quatro etapas numeradas (01–04), cada uma com ícone colorido
-próprio e barra lateral que cresce no hover.
+"ONZE ANOS NA MESMA CHAPA". Foto *sticky* da chapa com parallax e zoom ligados à
+rolagem e a citação da fundadora sobre ela. Ao lado, o dia da cozinha por
+horário (05h00, 08h30, 15h00, 18h00) num trilho que se preenche de mostarda
+conforme a página rola.
 
 ### 2.8 `print-08-avaliacoes.png` — Prova social
-Carrossel de três depoimentos por vez com estrelas douradas, aspas tipográficas
-e avatar circular com inicial. À direita, painel "Notas por critério" com
-quatro barras animadas até 98/92/95/89% e destaque "96% voltam a pedir".
+Um depoimento por vez, em corpo grande, com transição lateral, setas e trilho de
+progresso. À direita, as notas por critério em barras finas e "96%" de
+recompra.
 
 ### 2.9 `print-09-visita.png` — Endereço, horários e FAQ
-Três cartões (endereço com foto de fundo, tabela de horários com segunda em
-vermelho, zonas de entrega com taxa por bairro) e, abaixo, acordeão de FAQ com
-mais/menos girando 45°, ao lado de um CTA em gradiente radial.
+Três cartões (endereço, horários, zonas de entrega), acordeão de FAQ e um bloco
+mostarda sólido "BATEU A FOME?" com "Abrir meu carrinho".
 
 ### 2.10 `print-10-mobile.png` — 390 × 844
-Hero empilhado (palco primeiro, texto depois), navbar compacta com botão de
-carrinho mostrando o total, e **barra flutuante fixa** no rodapé com
-"3 itens no carrinho · R$ 132,70 · Ver carrinho →". Drawer ocupa 100% da largura.
+Lanche no topo, texto embaixo; a vista explodida reduz afastamentos e rótulos
+para caber na tela. Barra flutuante mostarda com total e "Ver carrinho".
 
 ---
 
@@ -190,7 +177,7 @@ brava-burger/
 │   └── precos.json               # fonte ÚNICA de preços (front-end + servidor)
 ├── public/
 ├── src/
-│   ├── assets/fonts/             # Poppins + Playfair (woff2, SIL OFL) — sem Google Fonts
+│   ├── assets/fonts/             # Big Shoulders + Bricolage (woff2 latino, SIL OFL) — sem Google Fonts
 │   ├── assets/ingredientes/      # 8 fotos recortadas (alfa), embutidas no build
 │   │   ├── pao-base.webp
 │   │   ├── carne.webp
@@ -201,34 +188,31 @@ brava-burger/
 │   │   ├── alface.webp
 │   │   └── pao-topo.webp
 │   ├── components/
-│   │   ├── Ambient.tsx           # brasas em canvas + aurora + grão + vinheta
-│   │   ├── BurgerCamadas.tsx     # pilha de ingredientes, luz, grelha, rótulos
+│   │   ├── Ambient.tsx           # fundo fixo estático (grão)
 │   │   ├── CartDrawer.tsx        # carrinho + checkout + WhatsApp
-│   │   ├── Controles.tsx         # Slider, Toggle, Segmentado, BotaoControle
 │   │   ├── Footer.tsx
-│   │   ├── Hero.tsx              # hero + Palco isolado (60 fps) + export PNG
+│   │   ├── Hero.tsx              # hero fixo com a cena 3D + fallback estático
 │   │   ├── Icons.tsx             # ícones SVG inline (sem dependência externa)
 │   │   ├── ItemModal.tsx         # detalhes + observações por item
 │   │   ├── Menu.tsx              # filtros, busca, ordenação, grade
 │   │   ├── Nav.tsx               # navbar fixa com seção ativa
-│   │   ├── ProductCard.tsx       # card com elevação 3D no hover
+│   │   ├── ProductCard.tsx       # item do cardápio com foto inclinável em 3D
 │   │   ├── Reveal.tsx            # scroll reveal + título de seção
 │   │   ├── Reviews.tsx           # depoimentos fictícios
-│   │   ├── Story.tsx             # marquise + seção "A casa"
+│   │   ├── Story.tsx             # fita de mostarda + seção "A casa"
 │   │   ├── Toasts.tsx
 │   │   ├── Turnstile.tsx         # widget Cloudflare (só carrega se configurado)
 │   │   └── Visit.tsx             # endereço, horários, zonas, FAQ
 │   ├── data/
-│   │   ├── burger.ts             # paletas, filtro por camada e posição da luz
-│   │   ├── ingredientes.ts       # 8 ingredientes + geometria montar/desmontar
+│   │   ├── ingredientes.ts       # 8 ingredientes + layout montado (fallback)
 │   │   └── menu.ts               # categorias e 25 itens do cardápio
 │   ├── lib/
+│   │   ├── chapa3d.ts            # cena Three.js: camadas, faíscas, rótulos, pausa fora da tela
 │   │   ├── config.ts             # leitura tipada das variáveis VITE_*
 │   │   ├── format.ts             # BRL, arredondamento, datas
 │   │   ├── privacidade.ts        # “Apagar meus dados deste navegador” (LGPD)
 │   │   ├── sanitize.ts           # sanitização anti-XSS de todo texto livre
 │   │   ├── schemas.ts            # contratos Zod (item, carrinho, checkout)
-│   │   ├── exportarPng.ts        # compõe o palco em PNG usando a mesma geometria
 │   │   ├── som.ts                # feedback sonoro WebAudio (desligado por padrão)
 │   │   ├── whatsapp.ts           # montagem da mensagem + link wa.me
 │   │   └── zod.ts                # Zod em modo jitless (sem eval, compatível com CSP)

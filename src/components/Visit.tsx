@@ -6,8 +6,7 @@ import {
   IconMoto,
   IconPin,
   IconWhatsApp,
-  IconBurger,
-  IconArrowRight,
+    IconArrowRight,
 } from "@/components/Icons";
 import { config, hrefWhatsapp, whatsappFormatado } from "@/lib/config";
 import { brl } from "@/lib/format";
@@ -58,22 +57,17 @@ export function Visit() {
   const abrirCarrinho = useUI((s) => s.abrirCarrinho);
 
   return (
-    <section id="visita" className="relative z-10 scroll-mt-20 px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-7xl">
+    <section id="visita" className="relative z-10 scroll-mt-16 border-t border-creme/8 px-4 py-24 sm:px-8 sm:py-32 lg:px-14">
+      <div className="mx-auto max-w-[1400px]">
         <TituloSecao
-          sobretitulo="Visita e entrega"
-          titulo={
-            <>
-              No balcão ou <span className="ember-text">na sua porta</span>
-            </>
-          }
+          titulo="No balcão ou na sua porta"
           descricao="Retirada sem taxa em dez minutos ou entrega nas quatro regiões centrais. Os horários abaixo valem para os dois."
         />
 
         <div className="mt-12 grid gap-5 lg:grid-cols-3">
           {/* Endereço */}
           <Reveal>
-            <article className="relative h-full overflow-hidden rounded-3xl border border-brasa-700">
+            <article className="relative h-full overflow-hidden rounded-[28px] border border-creme/10">
               <img
                 src={IMAGENS_AMBIENTE.balcao}
                 alt="Balcão da hamburgueria"
@@ -85,7 +79,7 @@ export function Visit() {
                 <span className="grid h-11 w-11 place-items-center rounded-2xl border border-ember-500/40 bg-ember-500/12 text-ember-400">
                   <IconPin width={20} height={20} />
                 </span>
-                <h3 className="font-display mt-4 text-xl font-bold text-creme">
+                <h3 className="font-display mt-4 text-[30px] leading-none uppercase text-creme">
                   Onde estamos
                 </h3>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-areia">
@@ -111,11 +105,11 @@ export function Visit() {
 
           {/* Horários */}
           <Reveal delay={0.08}>
-            <article className="h-full rounded-3xl border border-brasa-700 bg-brasa-900/70 p-6">
+            <article className="h-full rounded-[28px] border border-creme/10 bg-brasa-900/70 p-6">
               <span className="grid h-11 w-11 place-items-center rounded-2xl border border-gold-400/40 bg-gold-400/12 text-gold-300">
                 <IconClock width={20} height={20} />
               </span>
-              <h3 className="font-display mt-4 text-xl font-bold text-creme">
+              <h3 className="font-display mt-4 text-[30px] leading-none uppercase text-creme">
                 {config.horario || "Horários"}
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -140,11 +134,11 @@ export function Visit() {
 
           {/* Zonas de entrega */}
           <Reveal delay={0.16}>
-            <article className="h-full rounded-3xl border border-brasa-700 bg-brasa-900/70 p-6">
+            <article className="h-full rounded-[28px] border border-creme/10 bg-brasa-900/70 p-6">
               <span className="grid h-11 w-11 place-items-center rounded-2xl border border-verde-500/40 bg-verde-500/12 text-verde-500">
                 <IconMoto width={20} height={20} />
               </span>
-              <h3 className="font-display mt-4 text-xl font-bold text-creme">
+              <h3 className="font-display mt-4 text-[30px] leading-none uppercase text-creme">
                 Zonas de entrega
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -178,8 +172,8 @@ export function Visit() {
         {/* FAQ + CTA */}
         <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <Reveal>
-            <div className="rounded-3xl border border-brasa-700 bg-brasa-900/70 p-6 sm:p-8">
-              <h3 className="font-display text-2xl font-bold text-creme">
+            <div className="rounded-[28px] border border-creme/10 bg-brasa-900/70 p-6 sm:p-8">
+              <h3 className="font-display text-[30px] leading-none uppercase text-creme">
                 Perguntas frequentes
               </h3>
               <ul className="mt-5 divide-y divide-brasa-800">
@@ -235,42 +229,30 @@ export function Visit() {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-ember-500/30 p-6 sm:p-8">
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "radial-gradient(90% 70% at 15% 0%, rgba(242,117,26,0.28), transparent 60%)," +
-                    "radial-gradient(80% 70% at 95% 100%, rgba(226,59,46,0.24), transparent 58%)," +
-                    "linear-gradient(160deg, #1a1009, #0b0704)",
-                }}
-              />
-              <div className="relative">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-gold-300 to-ember-600 text-brasa-950">
-                  <IconBurger width={24} height={24} />
-                </span>
-                <h3 className="font-display mt-5 text-3xl leading-tight font-bold text-creme">
+            <div className="flex h-full flex-col justify-between rounded-[28px] bg-ember-500 p-7 text-tinta sm:p-9">
+              <div>
+                <h3 className="font-display text-[clamp(3rem,6vw,4.6rem)] leading-[0.88] uppercase">
                   Bateu a fome?
                 </h3>
-                <p className="mt-3 text-[14px] leading-relaxed text-areia">
+                <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-tinta/80">
                   Seu carrinho fica salvo no navegador. Monte o pedido com calma,
                   ajuste as observações e mande para a cozinha quando quiser.
                 </p>
               </div>
-              <div className="relative mt-8 flex flex-col gap-2.5 sm:flex-row">
+              <div className="mt-10 flex flex-col gap-2.5 sm:flex-row">
                 <button
                   type="button"
                   onClick={abrirCarrinho}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-gold-400 via-ember-500 to-ember-600 px-6 py-3.5 text-[14px] font-bold text-brasa-950 transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                  className="group flex flex-1 items-center justify-center gap-2 rounded-full bg-tinta px-6 py-4 text-[14.5px] font-bold text-kraft-100 transition-colors hover:bg-[#2c2822]"
                 >
                   Abrir meu carrinho
-                  <IconArrowRight width={17} height={17} />
+                  <IconArrowRight width={17} height={17} className="transition-transform group-hover:translate-x-1" />
                 </button>
                 <a
                   href={hrefWhatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-full border border-verde-500/50 px-6 py-3.5 text-[14px] font-semibold text-verde-500 transition-colors hover:bg-verde-500/12"
+                  className="flex items-center justify-center gap-2 rounded-full border border-tinta/30 px-6 py-4 text-[14.5px] font-semibold transition-colors hover:border-tinta"
                 >
                   <IconWhatsApp width={17} height={17} />
                   Falar agora

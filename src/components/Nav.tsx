@@ -65,27 +65,22 @@ export function Nav() {
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-300",
           scrolled
-            ? "border-b border-ember-500/18 bg-brasa-950/88 backdrop-blur-xl"
+            ? "border-b border-creme/8 bg-brasa-950/80 backdrop-blur-xl"
             : "border-b border-transparent",
         )}
       >
-        <nav className="mx-auto flex h-[68px] max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <nav className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-8 lg:px-14">
           <button
             type="button"
             onClick={() => irPara("inicio")}
-            className="group flex items-center gap-2.5"
-            aria-label="Ir para o topo"
+            className="group flex items-center gap-2"
+            aria-label="Brava Burger, ir para o topo"
           >
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-gold-300 via-ember-500 to-ember-700 text-brasa-950 shadow-[0_6px_18px_-6px_rgba(242,117,26,0.9)] transition-transform duration-300 group-hover:rotate-6">
-              <IconBurger width={20} height={20} />
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-ember-500 text-tinta transition-transform duration-500 group-hover:rotate-[200deg]">
+              <IconBurger width={17} height={17} />
             </span>
-            <span className="text-left leading-none">
-              <span className="font-display block text-[17px] font-bold tracking-tight text-creme">
-                Brava<span className="text-ember-500">.</span>
-              </span>
-              <span className="block text-[9px] font-medium tracking-[0.28em] text-cinza-quente uppercase">
-                Burger
-              </span>
+            <span className="font-display text-[25px] leading-none text-creme uppercase">
+              Brava
             </span>
           </button>
 
@@ -96,16 +91,16 @@ export function Nav() {
                   type="button"
                   onClick={() => irPara(l.id)}
                   className={cn(
-                    "relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-200",
+                    "relative px-3.5 py-2 text-[14px] font-medium transition-colors duration-200",
                     ativo === l.id
                       ? "text-creme"
-                      : "text-cinza-quente hover:text-areia",
+                      : "text-cinza-quente hover:text-creme",
                   )}
                 >
                   {ativo === l.id && (
                     <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full border border-ember-500/40 bg-ember-500/12"
+                      layoutId="nav-traco"
+                      className="absolute inset-x-3.5 -bottom-0.5 h-[2px] rounded-full bg-ember-500"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -125,14 +120,14 @@ export function Nav() {
               aria-pressed={somLigado}
               title={somLigado ? "Desligar sons da interface" : "Ligar sons da interface"}
               className={cn(
-                "hidden h-10 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold tracking-wide transition-colors sm:flex",
+                "hidden h-10 w-10 place-items-center rounded-full border transition-colors sm:grid",
                 somLigado
-                  ? "border-verde-500/50 bg-verde-500/12 text-verde-500"
-                  : "border-brasa-600 bg-brasa-900/70 text-cinza-quente hover:text-areia",
+                  ? "border-ember-500/60 text-ember-500"
+                  : "border-creme/12 text-cinza-quente hover:text-creme",
               )}
+              aria-label={somLigado ? "Desligar sons da interface" : "Ligar sons da interface"}
             >
               {somLigado ? <IconSoundOn width={16} height={16} /> : <IconSoundOff width={16} height={16} />}
-              {somLigado ? "Som on" : "Som off"}
             </button>
 
             <a
@@ -140,7 +135,8 @@ export function Nav() {
               target="_blank"
               rel="noopener noreferrer"
               title={`WhatsApp ${whatsappFormatado}`}
-              className="hidden h-10 w-10 place-items-center rounded-full border border-brasa-600 bg-brasa-900/70 text-verde-500 transition-colors hover:border-verde-500/60 hover:bg-verde-500/10 md:grid"
+              aria-label="Falar no WhatsApp"
+              className="hidden h-10 w-10 place-items-center rounded-full border border-creme/12 text-creme transition-colors hover:border-verde-500/60 hover:text-verde-500 md:grid"
             >
               <IconWhatsApp width={17} height={17} />
             </a>
@@ -151,7 +147,7 @@ export function Nav() {
                 abrirCarrinho();
                 tocar("abrir", somLigado);
               }}
-              className="relative flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-gold-400 to-ember-600 pr-4 pl-3 text-[13px] font-bold text-brasa-950 shadow-[0_10px_26px_-12px_rgba(242,183,5,0.9)] transition-transform duration-200 hover:scale-[1.04] active:scale-95"
+              className="relative flex h-10 items-center gap-2 rounded-full bg-ember-500 pr-4 pl-3.5 text-[13.5px] font-bold text-tinta transition-[background-color,transform] duration-200 hover:bg-ember-400 active:scale-95"
             >
               <IconBag width={18} height={18} />
               <span className="tabular-nums">{quantidade > 0 ? brl(total) : "Carrinho"}</span>
@@ -162,7 +158,7 @@ export function Nav() {
                     initial={{ scale: 0.3, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.3, opacity: 0 }}
-                    className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-brasa-950 bg-chili-500 px-1 text-[10px] font-bold text-creme"
+                    className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-brasa-950 bg-chili-500 px-1 text-[10px] font-bold text-creme tabular-nums"
                   >
                     {quantidade}
                   </motion.span>
@@ -175,7 +171,7 @@ export function Nav() {
               onClick={() => setMenuAberto((v) => !v)}
               aria-label="Abrir menu de navegação"
               aria-expanded={menuAberto}
-              className="grid h-10 w-10 place-items-center rounded-full border border-brasa-600 bg-brasa-900/70 text-areia lg:hidden"
+              className="grid h-10 w-10 place-items-center rounded-full border border-creme/12 text-creme lg:hidden"
             >
               {menuAberto ? (
                 <IconX width={18} height={18} />
@@ -195,7 +191,7 @@ export function Nav() {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.28, ease: [0.16, 0.84, 0.28, 1] }}
-              className="overflow-hidden border-t border-brasa-700 bg-brasa-950/96 backdrop-blur-xl lg:hidden"
+              className="overflow-hidden border-t border-creme/8 bg-brasa-950/96 backdrop-blur-xl lg:hidden"
             >
               <ul className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
                 {LINKS.map((l) => (
@@ -204,12 +200,11 @@ export function Nav() {
                       type="button"
                       onClick={() => irPara(l.id)}
                       className={cn(
-                        "flex w-full items-center justify-between border-b border-brasa-800 py-3 text-left text-[15px] font-medium",
-                        ativo === l.id ? "text-ember-400" : "text-areia",
+                        "font-display flex w-full items-center justify-between border-b border-creme/8 py-3 text-left text-[30px] leading-none uppercase",
+                        ativo === l.id ? "text-ember-500" : "text-creme",
                       )}
                     >
                       {l.rotulo}
-                      <span className="text-cinza-quente">→</span>
                     </button>
                   </li>
                 ))}

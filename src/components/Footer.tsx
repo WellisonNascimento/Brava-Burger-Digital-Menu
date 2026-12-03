@@ -3,7 +3,7 @@ import { CATEGORIAS } from "@/data/menu";
 import { config, hrefWhatsapp, whatsappFormatado } from "@/lib/config";
 import { apagarDadosLocais } from "@/lib/privacidade";
 import { useUI } from "@/store/ui";
-import { IconBurger, IconCheck, IconShield, IconTrash, IconWhatsApp } from "@/components/Icons";
+import { IconCheck, IconShield, IconTrash, IconWhatsApp } from "@/components/Icons";
 
 /**
  * Cada item descreve um mecanismo que existe no código e é testado por
@@ -67,23 +67,13 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative z-10 border-t border-brasa-700 bg-brasa-950/80 px-4 pt-16 pb-8 sm:px-6">
-      <div className="mx-auto max-w-7xl">
+    <footer className="relative z-10 border-t border-creme/8 bg-brasa-950 px-4 pt-20 pb-8 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1400px]">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1.3fr)]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-gold-300 via-ember-500 to-ember-700 text-brasa-950">
-                <IconBurger width={21} height={21} />
-              </span>
-              <span className="leading-none">
-                <span className="font-display block text-[19px] font-bold text-creme">
-                  Brava<span className="text-ember-500">.</span>
-                </span>
-                <span className="block text-[9px] font-medium tracking-[0.28em] text-cinza-quente uppercase">
-                  Burger
-                </span>
-              </span>
-            </div>
+            <p className="font-display text-[clamp(4rem,9vw,7rem)] leading-[0.8] text-creme uppercase">
+              Brava
+            </p>
             <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-areia">
               Hamburgueria artesanal fictícia criada como peça de portfólio. Cardápio,
               preços, endereço, avaliações e o número de WhatsApp são inventados —
@@ -103,7 +93,7 @@ export function Footer() {
           </div>
 
           <nav>
-            <h3 className="text-[11px] font-bold tracking-[0.2em] text-cinza-quente uppercase">
+            <h3 className="text-[14px] font-semibold text-creme">
               Cardápio
             </h3>
             <ul className="mt-4 space-y-2.5">
@@ -112,7 +102,7 @@ export function Footer() {
                   <button
                     type="button"
                     onClick={() => irPara("cardapio")}
-                    className="text-[13px] text-areia transition-colors hover:text-ember-400"
+                    className="text-[14px] text-areia transition-colors hover:text-ember-500"
                   >
                     {c.nome}
                   </button>
@@ -122,7 +112,7 @@ export function Footer() {
           </nav>
 
           <nav>
-            <h3 className="text-[11px] font-bold tracking-[0.2em] text-cinza-quente uppercase">
+            <h3 className="text-[14px] font-semibold text-creme">
               Navegar
             </h3>
             <ul className="mt-4 space-y-2.5">
@@ -137,7 +127,7 @@ export function Footer() {
                   <button
                     type="button"
                     onClick={() => irPara(l.id)}
-                    className="text-[13px] text-areia transition-colors hover:text-ember-400"
+                    className="text-[14px] text-areia transition-colors hover:text-ember-500"
                   >
                     {l.r}
                   </button>
@@ -149,7 +139,7 @@ export function Footer() {
           <section aria-labelledby="titulo-seguranca">
             <h3
               id="titulo-seguranca"
-              className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] text-cinza-quente uppercase"
+              className="flex items-center gap-2 text-[14px] font-semibold text-creme"
             >
               <IconShield width={16} height={16} className="text-verde-500" />
               Segurança e privacidade
@@ -198,7 +188,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-brasa-800 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[11.5px] text-cinza-quente">
-            © {ano} {config.nomeLoja} · Projeto fictício para demonstração técnica.
+            © {ano} {config.nomeLoja}, projeto fictício para demonstração técnica.
           </p>
           <p className="text-[11.5px] text-cinza-quente">
             Configurações vivem em variáveis de ambiente — nunca no código-fonte.

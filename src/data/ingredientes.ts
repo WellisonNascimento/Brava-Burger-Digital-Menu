@@ -226,10 +226,3 @@ export function calcularCamadas(
     };
   });
 }
-
-export const PARTICULAS = Array.from({ length: 16 }, (_, i) => ({
-  x: 24 + ((i * 41) % 54),
-  tamanho: 10 + ((i * 17) % 22),
-  atraso: (i * 0.53) % 6,
-  duracao: 5.2 + ((i * 7) % 32) / 10,
-}));
