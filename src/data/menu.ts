@@ -288,7 +288,7 @@ export const MENU: MenuItem[] = [
     descricao:
       "Palitos de polenta cremosa fritos, polvilhados com parmesão de cura longa e servidos com geleia de pimenta dedo-de-moça.",
     preco: preco("aco-polenta"),
-    imagem: img(18007685),
+    imagem: img(38902115),
     tags: ["Vegetariano"],
     kcal: 520,
     tempo: "10 min",
@@ -342,7 +342,7 @@ export const MENU: MenuItem[] = [
     descricao:
       "Cola, guaraná, laranja ou limão. Escolha o sabor na observação do pedido — servido bem gelado, direto da câmara fria.",
     preco: preco("beb-refri"),
-    imagem: img(5538231),
+    imagem: img(5121657),
     tags: ["350 ml"],
     kcal: 140,
     tempo: "2 min",
@@ -354,7 +354,7 @@ export const MENU: MenuItem[] = [
     descricao:
       "Laranjas pera espremidas no momento do pedido, sem açúcar e sem água. Copo de 400 ml com polpa.",
     preco: preco("beb-suco"),
-    imagem: img(28490834),
+    imagem: img(17612820),
     tags: ["400 ml", "Natural"],
     kcal: 160,
     tempo: "5 min",
@@ -382,7 +382,7 @@ export const MENU: MenuItem[] = [
     descricao:
       "Sorvete de baunilha bourbon batido com Ovomaltine crocante, chantilly e raspas de chocolate meio amargo. Copo de 500 ml.",
     preco: preco("sob-milkshake"),
-    imagem: img(16014993),
+    imagem: img(28162736),
     tags: ["500 ml"],
     kcal: 720,
     tempo: "7 min",
@@ -418,7 +418,7 @@ export const MENU: MenuItem[] = [
     descricao:
       "Receita da avó Dalva: pudim denso de doce de leite argentino com calda de caramelo escuro e flor de sal.",
     preco: preco("sob-pudim"),
-    imagem: img(39850256),
+    imagem: img(34520970),
     tags: ["Receita de família"],
     kcal: 430,
     tempo: "4 min",

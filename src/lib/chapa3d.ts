@@ -19,7 +19,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { INGREDIENTES } from "@/data/ingredientes";
+import { INGREDIENTES, type IngredienteId } from "@/data/ingredientes";
 
 /**
  * Cena 3D do hero: as oito fotografias recortadas viram planos num espaço
@@ -36,15 +36,37 @@ const suave = (t: number) => t * t * (3 - 2 * t);
 
 /** Unidades de mundo por ponto de "largura" do ingrediente. */
 const ESCALA = 0.04;
-const SOBREPOSICAO = 0.5;
 const GAP = 0.28;
+
+/**
+ * Como cada foto se encaixa no lanche montado.
+ *  · visivel — fração da altura que fica à mostra antes da camada de cima
+ *    (o resto é coberto, como num lanche de verdade);
+ *  · deitar — inclinação em radianos. Tomate, cebola e alface foram
+ *    fotografados de frente: montados, eles "deitam" e só a borda aparece;
+ *    ao desmontar, giram de frente para a câmera.
+ */
+const ENCAIXE: Record<IngredienteId, { visivel: number; deitar: number }> = {
+  "pao-base": { visivel: 0.56, deitar: 0 },
+  carne: { visivel: 0.6, deitar: 0 },
+  queijo: { visivel: 0.3, deitar: 0 },
+  bacon: { visivel: 0.42, deitar: 0.55 },
+  cebola: { visivel: 0.55, deitar: 1.22 },
+  tomate: { visivel: 0.5, deitar: 1.18 },
+  alface: { visivel: 0.42, deitar: 0.95 },
+  "pao-topo": { visivel: 1, deitar: 0 },
+};
 const DIST_CAMERA = 13;
 const FOV = 30;
 
 type Camada = {
   mesh: Mesh<PlaneGeometry, MeshBasicMaterial>;
+  vinco: Mesh<PlaneGeometry, MeshBasicMaterial> | null;
   w: number;
   h: number;
+  /** altura aparente quando montada (já inclinada) */
+  hMontado: number;
+  deitar: number;
   baseMontado: number;
   baseExplodido: number;
   lado: 1 | -1;
@@ -100,6 +122,8 @@ export class Chapa3D {
   private mouseSuave = new Vector2(0, 0);
   private mouseNdc = new Vector2(9, 9);
   private explodir = 0;
+  /** segundos desde que as texturas carregaram — dirige a montagem inicial */
+  private intro = -1;
   private hover = -1;
   private raf = 0;
   private visivel = true;
@@ -195,6 +219,12 @@ export class Chapa3D {
   private montarCamadas() {
     const loader = new TextureLoader();
     const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    // Vinco escuro onde uma camada encosta na outra (oclusão de contato).
+    const vincoTex = texturaRadial([
+      [0, "rgba(0,0,0,0.75)"],
+      [0.45, "rgba(0,0,0,0.38)"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
     let carregadas = 0;
     let accM = 0;
     let accE = 0;
@@ -202,11 +232,16 @@ export class Chapa3D {
     INGREDIENTES.forEach((ing, i) => {
       const w = ing.largura * ESCALA;
       const h = w / ing.aspecto;
+      const { visivel, deitar } = ENCAIXE[ing.id];
+      const hMontado = h * Math.cos(deitar);
       const tex = loader.load(
         ing.src,
         () => {
           carregadas += 1;
-          if (carregadas === INGREDIENTES.length) this.o.onPronto?.();
+          if (carregadas === INGREDIENTES.length) {
+            this.intro = 0;
+            this.o.onPronto?.();
+          }
         },
         undefined,
         () => this.o.onFalha?.(),
@@ -221,24 +256,38 @@ export class Chapa3D {
           alphaTest: 0.01,
           depthTest: false,
           depthWrite: false,
+          opacity: 0,
         }),
       );
       // A camada de cima cobre a de baixo, como no lanche de verdade.
-      mesh.renderOrder = 10 + i;
+      mesh.renderOrder = 10 + i * 2;
       mesh.userData.indice = i;
       this.lanche.add(mesh);
 
+      let vinco: Camada["vinco"] = null;
+      if (i > 0) {
+        vinco = new Mesh(
+          new PlaneGeometry(w * 0.98, 0.34),
+          new MeshBasicMaterial({ map: vincoTex, transparent: true, depthTest: false, depthWrite: false, opacity: 0 }),
+        );
+        vinco.renderOrder = 9 + i * 2; // entre a camada de baixo e esta
+        this.lanche.add(vinco);
+      }
+
       this.camadas.push({
         mesh,
+        vinco,
         w,
         h,
+        hMontado,
+        deitar,
         baseMontado: accM,
         baseExplodido: accE,
         lado: i % 2 === 0 ? 1 : -1,
         peso: 0.3 + 0.7 * (Math.abs(i - 3.5) / 3.5),
         elevar: 0,
       });
-      accM += h * SOBREPOSICAO;
+      accM += hMontado * visivel;
       accE += h * (1 + GAP);
     });
   }
@@ -358,9 +407,11 @@ export class Chapa3D {
     // Enquadramento
     const estreito = this.largura < 640;
     const caber = lateral ? 1 : Math.min(1, (visivelW * 0.72) / 3.4);
-    const escala = caber * lerp(1, lateral ? 0.5 : estreito ? 0.4 : 0.46, e);
-    const x = lateral ? lerp(visivelW * 0.2, 0, e) : 0;
-    const y = lateral ? lerp(-0.2, 0.55, e) : lerp(1.6, 0.55, e);
+    // o enquadramento encolhe um pouco antes das camadas, para a tampa não sair da tela
+    const enquadrar = suave(clamp(e * 1.35));
+    const escala = caber * lerp(lateral ? 1.12 : 1.05, lateral ? 0.5 : estreito ? 0.4 : 0.46, enquadrar);
+    const x = lateral ? lerp(visivelW * 0.2, 0, enquadrar) : 0;
+    const y = lateral ? lerp(-0.1, 0.4, enquadrar) : lerp(1.55, 0.5, enquadrar);
     const afastar = estreito ? 0.12 : 0.42;
     this.pivo.position.set(x, y, 0);
     this.pivo.scale.setScalar(escala);
@@ -382,21 +433,49 @@ export class Chapa3D {
     this.o.container.style.cursor = hover >= 0 ? "pointer" : "";
 
     // Camadas
-    const ultima = this.camadas[this.camadas.length - 1];
-    const alturaM = ultima.baseMontado + ultima.h;
-    const alturaE = ultima.baseExplodido + ultima.h;
-    const alturaAtual = lerp(alturaM, alturaE, e);
+    if (this.intro >= 0) this.intro += dt;
+    const n = this.camadas.length;
+    // Centraliza pela extensão real da pilha (as camadas desmontam em tempos diferentes).
+    let topo = -Infinity;
+    let fundoPilha = Infinity;
+    const brutos = this.camadas.map((c, i) => {
+      const ei = suave(clamp(e * 1.45 - ((n - 1 - i) / (n - 1)) * 0.45));
+      const hAtual = lerp(c.hMontado, c.h, ei);
+      const meio = lerp(c.baseMontado, c.baseExplodido, ei) + hAtual / 2;
+      topo = Math.max(topo, meio + hAtual / 2);
+      fundoPilha = Math.min(fundoPilha, meio - hAtual / 2);
+      return { ei, hAtual, meio };
+    });
+    const centro = (topo + fundoPilha) / 2;
+    const alturaAtual = topo - fundoPilha;
     this.camadas.forEach((c, i) => {
+      // Desmonta de cima para baixo: a tampa sai primeiro, a base por último.
+      const { ei, hAtual, meio } = brutos[i];
       c.elevar = lerp(c.elevar, hover === i ? 1 : 0, 1 - Math.exp(-dt * 10));
-      const base = lerp(c.baseMontado, c.baseExplodido, e);
-      const flutua = Math.sin(this.tempo * 1.1 + i * 0.8) * 0.04 * e;
+
+      // Montagem inicial: cada ingrediente cai na chapa, da base à tampa.
+      const d = this.intro < 0 ? 0 : clamp((this.intro - 0.2 - i * 0.13) / 0.55);
+      const cair = 1 - (1 - d) ** 3;
+      const quique = Math.sin(Math.PI * clamp((d - 0.62) / 0.38)) * 0.07;
+
+      const flutua = Math.sin(this.tempo * 1.1 + i * 0.8) * 0.04 * ei;
+      const y = meio - centro + flutua + (1 - cair) * 3.2;
       c.mesh.position.set(
-        e * afastar * c.lado * c.peso + c.elevar * 0.22 * c.lado,
-        base + c.h / 2 - alturaAtual / 2 + flutua,
-        e * (i - 3.5) * 0.34 + c.elevar * 0.5,
+        ei * afastar * c.lado * c.peso + c.elevar * 0.22 * c.lado,
+        y,
+        ei * (i - 3.5) * 0.34 + c.elevar * 0.5,
       );
-      c.mesh.rotation.z = e * 0.065 * c.lado * c.peso;
-      c.mesh.scale.setScalar(1 + c.elevar * 0.06);
+      c.mesh.rotation.x = -c.deitar * (1 - ei);
+      c.mesh.rotation.z = ei * 0.065 * c.lado * c.peso;
+      const s = 1 + c.elevar * 0.06;
+      c.mesh.scale.set(s * (1 + quique * 0.5), s * (1 - quique), s);
+      c.mesh.material.opacity = clamp(d * 4);
+
+      if (c.vinco) {
+        c.vinco.position.set(c.mesh.position.x, y - hAtual / 2 + 0.02, c.mesh.position.z - 0.01);
+        c.vinco.rotation.z = c.mesh.rotation.z;
+        c.vinco.material.opacity = (1 - ei) * clamp((d - 0.7) / 0.3) * 0.9;
+      }
     });
 
     // Chapa sob o lanche

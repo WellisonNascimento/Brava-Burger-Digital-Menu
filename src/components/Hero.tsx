@@ -113,7 +113,7 @@ export function Hero() {
         {/* Texto de abertura */}
         <motion.div
           style={{ opacity: textoOpacidade, y: textoY }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-4 pb-10 sm:px-8 min-[900px]:top-16 min-[900px]:flex min-[900px]:items-center min-[900px]:pb-0 lg:px-14"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-4 pb-24 sm:px-8 sm:pb-10 min-[900px]:top-16 min-[900px]:flex min-[900px]:items-center min-[900px]:pb-0 lg:px-14"
         >
           <div className="mx-auto w-full max-w-[1400px]">
             <div className="max-w-[560px] min-[900px]:max-w-[46%]">
